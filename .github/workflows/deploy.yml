@@ -23,6 +23,22 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Configure for GitHub Pages
+        run: |
+          # Inject API URL for backend (change this to your deployed backend URL)
+          # For now, this will show the UI but API calls will fail without a backend
+          API_URL=""
+          
+          # Update index.html paths for GitHub Pages
+          sed -i 's|href="/logo.png"|href="./logo.png"|g' dist/index.html
+          sed -i 's|href="/main.css"|href="./main.css"|g' dist/index.html
+          sed -i 's|src="/main.js"|src="./main.js"|g' dist/index.html
+          
+          # Inject API URL into main.js
+          if [ -n "$API_URL" ]; then
+            sed -i "s|window.__CRM_API_URL__||\"$API_URL\"|g" dist/main.js
+          fi
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

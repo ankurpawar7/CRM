@@ -9,6 +9,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { methods } from '../shared';
+import { API_URL } from './config';
 import {
   Button,
   Action,
@@ -30,7 +31,7 @@ import {
   Back,
 } from './ui';
 export const photo = (p) =>
-  p.photo ? '/api/photos/' + p._id + '?v=' + p.photo : '/products/' + p.picture + '.jpg';
+  p.photo ? API_URL + '/api/photos/' + p._id + '?v=' + p.photo : '/products/' + p.picture + '.jpg';
 function UPI({ order: o }) {
   const [qr, set] = useState(null),
     { act } = useCRM();

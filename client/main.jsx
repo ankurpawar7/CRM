@@ -27,6 +27,7 @@ import {
   ReceiptText,
 } from 'lucide-react';
 import { Context, Logo, Button, Modal, go, useCRM, Empty, Action, dateLabel } from './ui';
+import { API_URL } from './config';
 import { Public } from './public';
 import { Admin, Leads, Inventory, Payments, Company } from './admin';
 import { Staff, Team, Attendance, Leave, Tasks, Salary } from './people';
@@ -72,7 +73,7 @@ const menus = {
 };
 async function api(path, body) {
   const res = await fetch(
-    '/api' + path,
+    API_URL + '/api' + path,
     body !== undefined
       ? {
           method: 'POST',

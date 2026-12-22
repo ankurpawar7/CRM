@@ -20,6 +20,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Context, Logo, Button, Card, Form, Modal, Back, go, useCRM, Empty, Action, dateLabel } from './ui';
+import { API_URL } from './config';
 import { Shop, Product, Cart } from './shop';
 import { Orders } from './orders';
 import { Tickets, Reviews, Profile } from './support';
@@ -48,7 +49,7 @@ function saveGuestCart(items) {
 }
 async function api(path, body) {
   const res = await fetch(
-    '/api' + path,
+    API_URL + '/api' + path,
     body !== undefined
       ? {
           method: 'POST',
