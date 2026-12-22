@@ -8,7 +8,7 @@
   },
   "scripts": {
     "setup": "node start.mjs --setup",
-    "build": "node build.js",
+    "build": "node build.js && node setup-gh-pages.js",
     "start": "node start.mjs",
     "start:source": "node build.js && node server/index.js",
     "check": "node start.mjs --check",

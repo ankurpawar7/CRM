@@ -18,6 +18,9 @@ const shared = {
   sourcemap: watch,
   loader: { '.woff2': 'file' },
   logLevel: 'info',
+  format: 'esm',
+  entryNames: '[dir]/[name]',
+  metafile: true,
 };
 const crmConfig = { ...shared, entryPoints: ['client/main.jsx'], outdir: 'dist' };
 const storeConfig = { ...shared, entryPoints: ['client/store.jsx'], outdir: 'dist-store' };
@@ -32,11 +35,13 @@ if (watch) {
   process.on('SIGINT', () => server.kill());
 } else {
   const [crmResult, storeResult] = await Promise.all([
-    build({ ...crmConfig, metafile: true }),
-    build({ ...storeConfig, metafile: true }),
+    build({ ...crmConfig }),
+    build({ ...storeConfig }),
   ]);
   if (process.argv.includes('--bundle')) {
     const { bundleRuntime } = await import('./bundle.js');
     await bundleRuntime(crmResult.metafile, storeResult.metafile);
   }
+  console.log('Build complete! Output in dist/ directory.');
 }
+
