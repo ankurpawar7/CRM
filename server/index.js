@@ -4,6 +4,11 @@ import { recentOrders } from './files.js';
 import { createApp } from './app.js';
 import { recoverOrders } from './store.js';
 import { existsSync } from 'node:fs';
+import 'dotenv/config';
+
+// Check if using MongoDB Atlas
+const useMongoDB = process.env.MONGODB_URI && process.env.MONGODB_URI.startsWith('mongodb');
+
 const [action, arg] = process.argv.slice(2);
 let c;
 async function run() {
@@ -27,12 +32,18 @@ async function run() {
     'Check SMARTCRM_STORE_PORT. Try 5001.',
   );
   const memory = action === '--memory';
-  console.log(
-    'SmartCRM Offline | ' +
-      (memory
-        ? 'Temporary session. All changes disappear when you stop this window.'
-        : 'Local file: data/smartcrm.json'),
-  );
+  
+  if (useMongoDB) {
+    console.log('SmartCRM | Connecting to MongoDB Atlas...');
+  } else {
+    console.log(
+      'SmartCRM Offline | ' +
+        (memory
+          ? 'Temporary session. All changes disappear when you stop this window.'
+          : 'Local file: data/smartcrm.json'),
+    );
+  }
+  
   c = await connect(memory ? null : undefined);
   if (action === '--reset') {
     try {

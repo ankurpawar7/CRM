@@ -10,6 +10,7 @@ import {
 } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { connectToMongoDB, createIndexes, closeConnection } from './mongodb.js';
 
 const names = [
   'users',
@@ -40,6 +41,9 @@ const unique = {
   products: [['sku']],
   orders: [['userId', 'requestKey'], ['bankRef']],
 };
+
+// Check if using MongoDB Atlas
+const useMongoDB = process.env.MONGODB_URI && process.env.MONGODB_URI.startsWith('mongodb');
 
 function validate(name, rows) {
   for (const keys of [['_id'], ...(unique[name] || [])]) {
@@ -291,6 +295,24 @@ export function recentOrders(dir = resolve('data')) {
     }));
 }
 export async function connect(dir = resolve('data')) {
+  // Use MongoDB Atlas if MONGODB_URI is set
+  if (useMongoDB) {
+    const db = await connectToMongoDB();
+    await createIndexes(db);
+    
+    // Return MongoDB collections with similar interface
+    const collections = {};
+    for (const name of names) {
+      collections[name] = db.collection(name);
+    }
+    
+    return {
+      ...collections,
+      close: closeConnection,
+    };
+  }
+  
+  // Local file-based storage (original implementation)
   const file = dir && join(dir, 'smartcrm.json');
   if (dir) mkdirSync(dir, { recursive: true, mode: 0o700 });
   const unlock = dir ? lockFolder(dir) : () => {};
