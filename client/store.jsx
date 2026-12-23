@@ -20,7 +20,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { Context, Logo, Button, Card, Form, Modal, Back, go, useCRM, Empty, Action, dateLabel } from './ui';
-import { API_URL } from './config';
+import { api } from './config';
 import { Shop, Product, Cart } from './shop';
 import { Orders } from './orders';
 import { Tickets, Reviews, Profile } from './support';
@@ -46,24 +46,6 @@ function saveGuestCart(items) {
   try {
     localStorage.setItem(GUEST_CART_KEY, JSON.stringify(items));
   } catch {}
-}
-async function api(path, body) {
-  const res = await fetch(
-    API_URL + '/api' + path,
-    body !== undefined
-      ? {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }
-      : {},
-  );
-  const data = await res.json().catch(() => ({ error: 'Server unavailable. Please try again.' }));
-  if (!res.ok)
-    throw Object.assign(new Error(data.error || 'Unable to complete request.'), {
-      status: res.status,
-    });
-  return data;
 }
 function Notifications() {
   const { data, close } = useCRM();
@@ -234,7 +216,8 @@ function StoreApp() {
     timer = useRef(),
     modalId = useRef(0),
     afterAuth = useRef('dashboard'),
-    guestCartRef = useRef(guestCart);
+    guestCartRef = useRef(guestCart),
+    loaded = useRef(false);
   guestCartRef.current = guestCart;
   const toast = (text, error = false) => {
     clearTimeout(timer.current);
@@ -247,6 +230,7 @@ function StoreApp() {
     const state = await api('/state');
     if (state.user) {
       if (seq === serial.current) {
+        loaded.current = true;
         setData(state);
         fail('');
       }
@@ -266,6 +250,7 @@ function StoreApp() {
       notifications: [],
     };
     if (seq === serial.current) {
+      loaded.current = true;
       setData(merged);
       fail('');
       setDialog(null);
@@ -280,13 +265,15 @@ function StoreApp() {
       window.scrollTo(0, 0);
     };
     const onFocus = () => {
-      if (!document.hidden) refresh().catch(() => fail('Connection lost. Retrying…'));
+      if (!document.hidden && loaded.current)
+        refresh().catch(() => fail('Connection lost. Retrying…'));
     };
     document.addEventListener('visibilitychange', onFocus);
     window.addEventListener('hashchange', update);
     refresh().catch((e) => fail(e.message));
     const interval = setInterval(() => {
-      if (!document.hidden) refresh().catch(() => fail('Connection lost. Retrying…'));
+      if (!document.hidden && loaded.current)
+        refresh().catch(() => fail('Connection lost. Retrying…'));
     }, 30000);
     return () => {
       document.removeEventListener('visibilitychange', onFocus);

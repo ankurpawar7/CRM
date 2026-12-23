@@ -7,6 +7,22 @@
     <title>SmartCRM Offline | Business Management</title>
     <link rel="icon" href="/logo.png" />
     <link rel="stylesheet" href="/main.css" />
+    
+    <!-- Backend URL Configuration for Vercel -->
+    <script>
+      // On Vercel, backend and frontend are on the same domain
+      // So we use empty string (relative URLs)
+      window.__CRM_API_URL__ = "";
+      
+      // For local development (automatically uses localhost)
+      if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+        window.__CRM_API_URL__ = "http://localhost:5000";
+      }
+      
+      // Debugging: Log the API URL being used
+      console.log("🔗 Backend API URL:", window.__CRM_API_URL__ || "Same domain (Vercel)");
+    </script>
+    
     <script src="/main.js" defer></script>
   </head>
   <body style="margin: 0">

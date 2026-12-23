@@ -23,6 +23,12 @@ const cookieOptions = {
   sameSite: 'lax',
   path: '/',
 };
+const cookieProps = (req) => ({
+  ...cookieOptions,
+  secure:
+    cookieOptions.secure ||
+    Boolean(req.secure || req.get('x-forwarded-proto')?.split(',')[0].trim() === 'https'),
+});
 const readCookie = (req, cookieName) => {
   const value = req.headers.cookie
     ?.split(';')
@@ -56,7 +62,7 @@ async function issue(c, req, res, user, long = false, cookieName = 'crm') {
     version: user.authVersion,
     until: new Date(Date.now() + duration),
   });
-  res.cookie(cookieName, secret, { ...cookieOptions, maxAge: duration });
+  res.cookie(cookieName, secret, { ...cookieProps(req), maxAge: duration });
   res.json({ role: user.role });
 }
 export const authenticate =
@@ -141,7 +147,7 @@ export function authRoutes(
   });
   api.post('/auth/logout', async (req, res) => {
     await c.sessions.deleteOne({ _id: sessionId(req, cookieName) });
-    res.clearCookie(cookieName, cookieOptions).json({ ok: true });
+    res.clearCookie(cookieName, cookieProps(req)).json({ ok: true });
   });
   api.post('/auth/forgot', resetLimit, async (req, res) => {
     check(

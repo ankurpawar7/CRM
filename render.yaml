@@ -5,7 +5,7 @@ services:
     region: oregon
     plan: free
     buildCommand: npm install && npm run build
-    startCommand: node start.mjs
+    startCommand: node server/index.js
     envVars:
       - key: MONGODB_URI
         sync: false

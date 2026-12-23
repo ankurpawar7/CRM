@@ -2,12 +2,12 @@ import { scrypt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 export { connect } from './files.js';
-export const env = {};
+export const env = process.env;
 export const host = '0.0.0.0',
-  port = Number(process.env.SMARTCRM_PORT || 5000),
+  port = Number(process.env.SMARTCRM_PORT || process.env.PORT || 5000),
   storePort = Number(process.env.SMARTCRM_STORE_PORT || 5001);
-export const origin = 'http://localhost:' + port,
-  storeOrigin = 'http://localhost:' + storePort;
+export const origin = process.env.APP_ORIGIN || 'http://localhost:' + port,
+  storeOrigin = process.env.STORE_ORIGIN || 'http://localhost:' + storePort;
 export const emailOn = false,
   gatewayOn = false;
 export const id = (prefix) => prefix + '-' + randomBytes(6).toString('hex').toUpperCase();

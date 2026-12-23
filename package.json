@@ -9,6 +9,7 @@
   "scripts": {
     "setup": "node start.mjs --setup",
     "build": "node build.js && node setup-gh-pages.js",
+    "vercel-build": "node build.js",
     "start": "node start.mjs",
     "start:source": "node build.js && node server/index.js",
     "check": "node start.mjs --check",
@@ -30,6 +31,7 @@
     "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
+    "serverless-http": "^4.0.0",
     "zod": "^4.1.0"
   }
 }

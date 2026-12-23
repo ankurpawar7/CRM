@@ -123,6 +123,14 @@ export function createApp(c, options = {}) {
     api = express.Router(),
     serialize = options.serialize || writer();
   app.disable('x-powered-by');
+  const trustProxy =
+    options.trustProxy ??
+    (env.NETLIFY || env.RENDER || env.RAILWAY_ENVIRONMENT || env.TRUST_PROXY ? 1 : 0);
+  if (trustProxy) app.set('trust proxy', trustProxy);
+  const extraOrigins = [env.APP_ORIGIN, env.CORS_ORIGIN, env.URL, env.DEPLOY_PRIME_URL]
+    .flatMap((v) => (v ? String(v).split(',') : []))
+    .map((v) => v.trim())
+    .filter(Boolean);
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -134,8 +142,13 @@ export function createApp(c, options = {}) {
   app.use('/api', api);
   api.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
+    const hostHeader = (req.get('x-forwarded-host') || req.get('host') || '').split(',')[0].trim();
+    const protoHeader = (req.get('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim();
+    const requestOrigin = hostHeader ? `${protoHeader}://${hostHeader}` : '';
     const allowed = [
       appOrigin,
+      ...extraOrigins,
+      ...(requestOrigin ? [requestOrigin] : []),
       ...(env.SECURE_COOKIE === 'true'
         ? []
         : ['http://127.0.0.1:' + appPort, 'http://localhost:' + appPort]),
@@ -166,7 +179,11 @@ export function createApp(c, options = {}) {
     res.json({
       ok: true,
       portal: mode,
-      storage: process.argv.includes('--memory') ? 'memory' : 'local-file',
+      storage: process.argv.includes('--memory')
+        ? 'memory'
+        : env.MONGODB_URI?.startsWith('mongodb')
+          ? 'mongodb'
+          : 'local-file',
     });
   });
   if (store) {
@@ -208,7 +225,7 @@ export function createApp(c, options = {}) {
   workRoutes(post, c);
   storeRoutes(post, c);
   api.use((req, res) => res.status(404).json({ error: 'Unknown API route.' }));
-  app.use(express.static(staticDir, { index: indexFile }));
+  if (staticDir) app.use(express.static(staticDir, { index: indexFile }));
   app.use((err, req, res, next) => {
     if (err instanceof z.ZodError) {
       const issue = err.issues[0];

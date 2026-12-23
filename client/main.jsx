@@ -27,7 +27,7 @@ import {
   ReceiptText,
 } from 'lucide-react';
 import { Context, Logo, Button, Modal, go, useCRM, Empty, Action, dateLabel } from './ui';
-import { API_URL } from './config';
+import { api } from './config';
 import { Public } from './public';
 import { Admin, Leads, Inventory, Payments, Company } from './admin';
 import { Staff, Team, Attendance, Leave, Tasks, Salary } from './people';
@@ -71,24 +71,6 @@ const menus = {
     profile,
   ],
 };
-async function api(path, body) {
-  const res = await fetch(
-    API_URL + '/api' + path,
-    body !== undefined
-      ? {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body),
-        }
-      : {},
-  );
-  const data = await res.json().catch(() => ({ error: 'Server unavailable. Please try again.' }));
-  if (!res.ok)
-    throw Object.assign(new Error(data.error || 'Unable to complete request.'), {
-      status: res.status,
-    });
-  return data;
-}
 function Notifications() {
   const { data, close } = useCRM();
   return (
@@ -258,7 +240,8 @@ function App() {
     [notice, setNotice] = useState(null);
   const serial = useRef(0),
     timer = useRef(),
-    modalId = useRef(0);
+    modalId = useRef(0),
+    loaded = useRef(false);
   const toast = (text, error = false) => {
     clearTimeout(timer.current);
     setNotice({ text, error });
@@ -269,6 +252,7 @@ function App() {
     const seq = ++serial.current;
     const state = await api('/state');
     if (seq === serial.current) {
+      loaded.current = true;
       setData(state);
       fail('');
       if (!state.user) setDialog(null);
@@ -282,13 +266,15 @@ function App() {
       window.scrollTo(0, 0);
     };
     const onFocus = () => {
-      if (!document.hidden) refresh().catch(() => fail('Connection lost. Retrying…'));
+      if (!document.hidden && loaded.current)
+        refresh().catch(() => fail('Connection lost. Retrying…'));
     };
     document.addEventListener('visibilitychange', onFocus);
     window.addEventListener('hashchange', update);
     refresh().catch((e) => fail(e.message));
     const interval = setInterval(() => {
-      if (!document.hidden) refresh().catch(() => fail('Connection lost. Retrying…'));
+      if (!document.hidden && loaded.current)
+        refresh().catch(() => fail('Connection lost. Retrying…'));
     }, 30000);
     return () => {
       document.removeEventListener('visibilitychange', onFocus);

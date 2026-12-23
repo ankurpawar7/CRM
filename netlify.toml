@@ -1,0 +1,22 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+  external_node_modules = ["mongodb", "express", "helmet", "express-rate-limit", "serverless-http", "zod", "dotenv"]
+
+# Development mode (Netlify Dev)
+# When running "npx netlify dev", API calls will proxy to localhost:5000
+[dev]
+  command = "npm start"
+  port = 8888
+  targetPort = 5000
+
+# Route /api/* requests to the Netlify serverless Express backend
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

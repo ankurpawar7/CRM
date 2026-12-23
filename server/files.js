@@ -42,8 +42,8 @@ const unique = {
   orders: [['userId', 'requestKey'], ['bankRef']],
 };
 
-// Check if using MongoDB Atlas
-const useMongoDB = process.env.MONGODB_URI && process.env.MONGODB_URI.startsWith('mongodb');
+const isMongoConfigured = () =>
+  Boolean(process.env.MONGODB_URI && process.env.MONGODB_URI.startsWith('mongodb'));
 
 function validate(name, rows) {
   for (const keys of [['_id'], ...(unique[name] || [])]) {
@@ -294,28 +294,29 @@ export function recentOrders(dir = resolve('data')) {
       status,
     }));
 }
-export async function connect(dir = resolve('data')) {
-  // Use MongoDB Atlas if MONGODB_URI is set
-  if (useMongoDB) {
+export async function connect(dir = undefined) {
+  // Use MongoDB Atlas when default persistence is requested and MONGODB_URI is configured.
+  if (dir === undefined && isMongoConfigured()) {
     const db = await connectToMongoDB();
     await createIndexes(db);
-    
+
     // Return MongoDB collections with similar interface
     const collections = {};
     for (const name of names) {
       collections[name] = db.collection(name);
     }
-    
+
     return {
       ...collections,
       close: closeConnection,
     };
   }
-  
-  // Local file-based storage (original implementation)
-  const file = dir && join(dir, 'smartcrm.json');
-  if (dir) mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const unlock = dir ? lockFolder(dir) : () => {};
+
+  // Local file-based or in-memory storage
+  const targetDir = dir === undefined ? resolve('data') : dir;
+  const file = targetDir && join(targetDir, 'smartcrm.json');
+  if (targetDir) mkdirSync(targetDir, { recursive: true, mode: 0o700 });
+  const unlock = targetDir ? lockFolder(targetDir) : () => {};
   let state;
   try {
     state = load(file);

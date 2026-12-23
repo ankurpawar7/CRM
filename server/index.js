@@ -26,14 +26,19 @@ async function run() {
   }
   if (action && !['--reset', '--empty', '--memory', '--setup'].includes(action))
     throw new Error('Run node start.mjs or see START-HERE.txt for commands.');
+  const singlePort =
+    process.env.SMARTCRM_SINGLE_PORT === 'true' ||
+    Boolean(process.env.RENDER || process.env.RAILWAY_ENVIRONMENT);
   check(Number.isInteger(port) && port > 0 && port <= 65535, 'Check SMARTCRM_PORT. Try 5000.');
-  check(
-    Number.isInteger(storePort) && storePort > 0 && storePort <= 65535 && storePort !== port,
-    'Check SMARTCRM_STORE_PORT. Try 5001.',
-  );
+  if (!singlePort) {
+    check(
+      Number.isInteger(storePort) && storePort > 0 && storePort <= 65535 && storePort !== port,
+      'Check SMARTCRM_STORE_PORT. Try 5001.',
+    );
+  }
   const memory = action === '--memory';
-  
-  if (useMongoDB) {
+
+  if (useMongoDB && !memory) {
     console.log('SmartCRM | Connecting to MongoDB Atlas...');
   } else {
     console.log(
@@ -43,7 +48,7 @@ async function run() {
           : 'Local file: data/smartcrm.json'),
     );
   }
-  
+
   c = await connect(memory ? null : undefined);
   if (action === '--reset') {
     try {
@@ -64,10 +69,13 @@ async function run() {
   }
   await recoverOrders(c);
   const serialize = writer();
-  const servers = [
+  const apps = [
     [createApp(c, { mode: 'crm', serialize }), port, 'SmartCRM Portal (Admin & Employee)'],
-    [createApp(c, { mode: 'store', serialize }), storePort, 'Customer Store Website'],
-  ].map(([app, p, label]) => [app.listen(p, host), p, label]);
+    ...(singlePort
+      ? []
+      : [[createApp(c, { mode: 'store', serialize }), storePort, 'Customer Store Website']]),
+  ];
+  const servers = apps.map(([app, p, label]) => [app.listen(p, host), p, label]);
   let closing = false;
   const shutdown = (code = 0) => {
     if (closing) return;
