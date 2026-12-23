@@ -34,6 +34,9 @@ export async function connectToMongoDB() {
         serverSelectionTimeoutMS: 30000,
         maxPoolSize: 10,
         minPoolSize: 1,
+        retryWrites: true,
+        retryReads: true,
+        w: 'majority',
       });
       
       console.log('Connecting to MongoDB...');
@@ -48,7 +51,8 @@ export async function connectToMongoDB() {
       connectionPromise = null;
       client = null;
       console.error('❌ MongoDB connection error:', error.message);
-      console.error('Error stack:', error.stack);
+      console.error('Error code:', error.code);
+      console.error('Error name:', error.name);
       throw error;
     }
   })();
