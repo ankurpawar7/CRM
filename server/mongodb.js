@@ -28,23 +28,31 @@ export async function connectToMongoDB() {
   connectionPromise = (async () => {
     try {
       console.log('Creating MongoDB client...');
+      console.log('Connection URI format check:', uri.substring(0, 30) + '...');
+      
       client = new MongoClient(uri, {
-        connectTimeoutMS: 10000,
-        socketTimeoutMS: 10000,
-        serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 5000,
+        socketTimeoutMS: 5000,
+        serverSelectionTimeoutMS: 5000,
         maxPoolSize: 1,
-        minPoolSize: 1,
-        retryWrites: true,
-        retryReads: true,
-        w: 'majority',
+        minPoolSize: 0,
+        retryWrites: false,
+        retryReads: false,
+        directConnection: false,
       });
       
       console.log('Connecting to MongoDB...');
+      const startTime = Date.now();
       await client.connect();
-      console.log('✅ Connected to MongoDB Atlas');
+      const connectTime = Date.now() - startTime;
+      console.log(`✅ Connected to MongoDB Atlas in ${connectTime}ms`);
       
       db = client.db(); // Uses database from URI
       console.log('Database name:', db.databaseName);
+      
+      // Verify connection with a quick ping
+      await db.admin().ping();
+      console.log('✅ MongoDB ping successful');
       
       return db;
     } catch (error) {
@@ -53,6 +61,14 @@ export async function connectToMongoDB() {
       console.error('❌ MongoDB connection error:', error.message);
       console.error('Error code:', error.code);
       console.error('Error name:', error.name);
+      
+      // Provide more specific error messages
+      if (error.message.includes('authentication')) {
+        console.error('Authentication failed - check username/password');
+      } else if (error.message.includes('timeout')) {
+        console.error('Connection timeout - check network access whitelist');
+      }
+      
       throw error;
     }
   })();
