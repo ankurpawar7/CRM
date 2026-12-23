@@ -1,6 +1,17 @@
 import { scrypt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { z } from 'zod';
+
+// Load dotenv only in development (not on Vercel)
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  try {
+    await import('dotenv/config');
+    console.log('Loaded .env file for local development');
+  } catch (e) {
+    console.log('dotenv not available, using system env vars');
+  }
+}
+
 export { connect } from './files.js';
 export const env = process.env;
 export const host = '0.0.0.0',

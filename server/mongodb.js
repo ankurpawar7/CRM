@@ -1,5 +1,7 @@
 import { MongoClient } from 'mongodb';
-import 'dotenv/config';
+
+// Don't use dotenv in production - Vercel injects env vars directly
+// import 'dotenv/config';
 
 let client = null;
 let db = null;
@@ -10,26 +12,43 @@ export async function connectToMongoDB() {
   if (connectionPromise) return connectionPromise;
 
   const uri = process.env.MONGODB_URI;
+  
+  console.log('Attempting MongoDB connection...');
+  console.log('MONGODB_URI exists:', Boolean(uri));
+  console.log('NODE_ENV:', process.env.NODE_ENV);
+  
   if (!uri || !uri.startsWith('mongodb')) {
-    throw new Error('MONGODB_URI is not configured.');
+    const error = new Error(
+      `MONGODB_URI is not configured. Found: ${uri ? 'exists but invalid' : 'undefined'}`
+    );
+    console.error('MongoDB configuration error:', error.message);
+    throw error;
   }
 
   connectionPromise = (async () => {
     try {
+      console.log('Creating MongoDB client...');
       client = new MongoClient(uri, {
         connectTimeoutMS: 30000,
         socketTimeoutMS: 30000,
         serverSelectionTimeoutMS: 30000,
-        tlsAllowInvalidCertificates: true, // For development only
+        maxPoolSize: 10,
+        minPoolSize: 1,
       });
+      
+      console.log('Connecting to MongoDB...');
       await client.connect();
-      console.log('Connected to MongoDB Atlas');
+      console.log('✅ Connected to MongoDB Atlas');
+      
       db = client.db(); // Uses database from URI
+      console.log('Database name:', db.databaseName);
+      
       return db;
     } catch (error) {
       connectionPromise = null;
       client = null;
-      console.error('MongoDB connection error:', error.message);
+      console.error('❌ MongoDB connection error:', error.message);
+      console.error('Error stack:', error.stack);
       throw error;
     }
   })();
