@@ -29,10 +29,10 @@ export async function connectToMongoDB() {
     try {
       console.log('Creating MongoDB client...');
       client = new MongoClient(uri, {
-        connectTimeoutMS: 30000,
-        socketTimeoutMS: 30000,
-        serverSelectionTimeoutMS: 30000,
-        maxPoolSize: 10,
+        connectTimeoutMS: 10000,
+        socketTimeoutMS: 10000,
+        serverSelectionTimeoutMS: 10000,
+        maxPoolSize: 1,
         minPoolSize: 1,
         retryWrites: true,
         retryReads: true,
