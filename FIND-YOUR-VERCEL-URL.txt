@@ -1,0 +1,93 @@
+================================================================================
+                    HOW TO FIND YOUR VERCEL PROJECT URL
+================================================================================
+
+You're at: https://vercel.com/ankurpawar7s-projects
+
+This is your dashboard. Now you need to find your actual website URL.
+
+================================================================================
+                              STEP-BY-STEP
+================================================================================
+
+STEP 1: Look at Your Dashboard
+-------------------------------
+You should see a list of projects (websites you've deployed).
+
+Look for a project with a name like:
+- "crm"
+- "smartcrm"
+- "CRM"
+- Or whatever name you gave it when you deployed
+
+
+STEP 2: Click on the Project
+-----------------------------
+Click on the project name
+
+
+STEP 3: Find the URL
+---------------------
+At the top of the project page, you'll see a URL like:
+
+https://crm-abc123xyz.vercel.app
+  or
+https://smartcrm.vercel.app
+  or
+https://your-project-name.vercel.app
+
+This is your WEBSITE URL!
+
+
+STEP 4: Copy the URL
+---------------------
+Copy this entire URL and send it to me.
+
+================================================================================
+                        ALTERNATIVE: CHECK DEPLOYMENTS
+================================================================================
+
+If you can't find the URL:
+
+1. Click on your project
+2. Click "Deployments" tab
+3. Click on the latest deployment (top of the list)
+4. You'll see "Visit" button
+5. Right-click "Visit" → Copy Link Address
+6. That's your URL!
+
+================================================================================
+                            WHAT I NEED
+================================================================================
+
+Send me the URL that looks like:
+
+https://something.vercel.app
+
+NOT the dashboard URL (https://vercel.com/...)
+
+================================================================================
+                        ONCE YOU HAVE THE URL
+================================================================================
+
+After you send me the URL, I'll test these endpoints:
+
+1. https://your-url.vercel.app/api/test
+   (Shows if environment variables are set)
+
+2. https://your-url.vercel.app/api/health
+   (Shows if backend is working)
+
+3. https://your-url.vercel.app/
+   (Your actual website)
+
+================================================================================
+
+WHAT TO DO NOW:
+
+1. Go to: https://vercel.com/ankurpawar7s-projects
+2. Click on your CRM project
+3. Copy the URL at the top (looks like: https://xxxx.vercel.app)
+4. Send it to me
+
+================================================================================

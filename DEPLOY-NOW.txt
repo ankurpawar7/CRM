@@ -1,0 +1,178 @@
+================================================================================
+                    DEPLOY YOUR CRM TO VERCEL NOW
+================================================================================
+
+You're at the "New Project" page. This means you need to DEPLOY your project!
+
+Let's do it step-by-step RIGHT NOW.
+
+================================================================================
+                              STEP-BY-STEP
+================================================================================
+
+You're already at: https://vercel.com/new?teamSlug=ankurpawar7s-projects
+
+PERFECT! Now follow these steps:
+
+STEP 1: Import Git Repository
+------------------------------
+You should see "Import Git Repository" section
+
+Look for: "ankurpawar7/CRM" in the list
+
+If you DON'T see it:
+1. Click "Add GitHub Account" or "Adjust GitHub App Permissions"
+2. Select your GitHub account
+3. Give Vercel access to "ankurpawar7/CRM" repository
+4. Come back to this page
+
+If you DO see it:
+1. Click "Import" button next to "ankurpawar7/CRM"
+
+
+STEP 2: Configure Project
+--------------------------
+You'll see a configuration screen.
+
+Fill in these settings:
+
+Project Name: smartcrm (or any name you want)
+
+Framework Preset: Other
+
+Root Directory: ./  (leave as default)
+
+Build Command: npm run vercel-build
+
+Output Directory: dist
+
+Install Command: npm install
+
+
+STEP 3: Add Environment Variables
+----------------------------------
+Scroll down to "Environment Variables" section
+
+Click "Add" or "Add New" button
+
+Add EACH of these 4 variables:
+
+Variable 1:
+  Name:  MONGODB_URI
+  Value: mongodb+srv://crmedubridgedb_db_user:crm19950@cluster0.zs3ihrh.mongodb.net/smartcrm?retryWrites=true&w=majority
+
+Variable 2:
+  Name:  NODE_ENV
+  Value: production
+
+Variable 3:
+  Name:  SMARTCRM_PORT
+  Value: 5000
+
+Variable 4:
+  Name:  SMARTCRM_STORE_PORT
+  Value: 5001
+
+IMPORTANT: For each variable, make sure to select "Production" environment
+(or "All" if that's an option)
+
+
+STEP 4: Deploy
+--------------
+After adding ALL 4 environment variables:
+
+Click "Deploy" button at the bottom
+
+Wait 2-3 minutes while Vercel:
+- Installs dependencies
+- Builds your project
+- Deploys it
+
+
+STEP 5: Get Your URL
+--------------------
+After deployment completes, you'll see:
+
+"Congratulations!" or "Your project has been deployed"
+
+You'll see a URL like:
+https://smartcrm-abc123.vercel.app
+
+Click "Visit" or copy this URL
+
+THIS IS YOUR WEBSITE URL!
+
+
+STEP 6: Test
+------------
+Open these URLs in your browser:
+
+1. https://your-url.vercel.app/api/test
+   Should show: "MONGODB_URI": "SET (length: 180)"
+
+2. https://your-url.vercel.app/api/health
+   Should show: {"ok":true,"portal":"crm","storage":"mongodb"}
+
+3. https://your-url.vercel.app/
+   Should show: Your login page with NO 500 errors!
+
+================================================================================
+                        QUICK CHECKLIST
+================================================================================
+
+□ At: https://vercel.com/new
+□ Found "ankurpawar7/CRM" in list
+□ Clicked "Import"
+□ Set Build Command: npm run vercel-build
+□ Set Output Directory: dist
+□ Added MONGODB_URI environment variable
+□ Added NODE_ENV environment variable
+□ Added SMARTCRM_PORT environment variable
+□ Added SMARTCRM_STORE_PORT environment variable
+□ Clicked "Deploy" button
+□ Waited for deployment to complete
+□ Got website URL: https://xxxx.vercel.app
+□ Tested /api/test endpoint
+□ Tested /api/health endpoint
+□ Tested main website
+□ No 500 errors!
+
+================================================================================
+                          TROUBLESHOOTING
+================================================================================
+
+Problem: Don't see "ankurpawar7/CRM" in the list
+
+Solution:
+1. Click "Adjust GitHub App Permissions"
+2. Select repositories: "ankurpawar7/CRM"
+3. Save
+4. Go back to https://vercel.com/new
+5. Now you should see it
+
+
+Problem: Build fails
+
+Solution:
+1. Check the build logs
+2. Make sure Build Command is: npm run vercel-build
+3. Make sure Output Directory is: dist
+
+
+Problem: Still getting 500 error after deployment
+
+Solution:
+1. Go to your project → Settings → Environment Variables
+2. Verify all 4 variables are there
+3. If not, add them
+4. Go to Deployments → Redeploy
+
+================================================================================
+
+START HERE: https://vercel.com/new
+
+Time needed: 5 minutes
+
+Your CRM will be live! 🚀
+
+================================================================================
