@@ -25,6 +25,7 @@ import {
   Clock,
   Network,
   ReceiptText,
+  Heart,
 } from 'lucide-react';
 import { Context, Logo, Button, Modal, go, useCRM, Empty, Action, dateLabel } from './ui';
 import { API_URL } from './config';
@@ -33,6 +34,24 @@ import { Admin, Leads, Inventory, Payments, Company } from './admin';
 import { Staff, Team, Attendance, Leave, Tasks, Salary } from './people';
 import { Orders } from './orders';
 import { Tickets, Reviews, Profile } from './support';
+import { Shop, Product, Cart } from './shop';
+
+// Customer routes for the store
+const storeDashboard = ['dashboard', 'Store', LayoutDashboard, Shop],
+  storeOrders = ['orders', 'My Orders', ShoppingBag, Orders],
+  storeCart = ['cart', 'Cart', ShoppingBag, Cart],
+  storeWishlist = ['wishlist', 'Wishlist', Heart, Shop];
+const customerMenus = {
+  customer: [
+    storeDashboard,
+    storeCart,
+    storeWishlist,
+    storeOrders,
+    tickets,
+    reviews,
+    profile,
+  ],
+};
 const dashboard = ['dashboard', 'Overview', LayoutDashboard, Admin],
   leads = ['leads', 'Sales Pipeline', Network, Leads],
   orders = ['orders', 'Orders', ShoppingBag, Orders],
@@ -117,8 +136,47 @@ function Notifications() {
 }
 function Shell({ path, param }) {
   const { data, act, modal, refresh, toast } = useCRM();
-  const { user: u } = data,
-    menu = menus[u.role];
+  const { user: u } = data;
+  
+  // Use customer menu for customers, otherwise use default menu
+  const menus = {
+    admin: [
+      ['dashboard', 'Overview', LayoutDashboard, Admin],
+      ['leads', 'Sales Pipeline', Network, Leads],
+      ['inventory', 'Inventory & Suppliers', Boxes, Inventory],
+      ['orders', 'Orders', ShoppingBag, Orders],
+      ['payments', 'Payments & Reports', ReceiptText, Payments],
+      ['team', 'People', Users, Team],
+      ['tasks', 'Tasks', ClipboardList, Tasks],
+      ['attendance', 'Attendance', Clock, Attendance],
+      ['leave', 'Leave Requests', CalendarDays, Leave],
+      ['salary', 'Payroll', Wallet, Salary],
+      ['tickets', 'Support Tickets', Headphones, Tickets],
+      ['reviews', 'Reviews', Star, Reviews],
+      ['company', 'Company Settings', Settings, Company],
+      ['profile', 'My Profile', UserCircle, Profile],
+    ],
+    employee: [
+      ['dashboard', 'Dashboard', LayoutDashboard, Staff],
+      ['attendance', 'Attendance', Clock, Attendance],
+      ['leave', 'My Leave', CalendarDays, Leave],
+      ['tasks', 'Tasks', ClipboardList, Tasks],
+      ['leads', 'My Sales Leads', Network, Leads],
+      ['salary', 'Salary & Payslips', Wallet, Salary],
+      ['tickets', 'Support Tickets', Headphones, Tickets],
+      ['profile', 'My Profile', UserCircle, Profile],
+    ],
+    customer: [
+      ['dashboard', 'Store', LayoutDashboard, Shop],
+      ['cart', 'Cart', ShoppingBag, Cart],
+      ['wishlist', 'Wishlist', Heart, Shop],
+      ['orders', 'My Orders', ShoppingBag, Orders],
+      ['tickets', 'Support Tickets', Headphones, Tickets],
+      ['reviews', 'Reviews', Star, Reviews],
+      ['profile', 'My Profile', UserCircle, Profile],
+    ],
+  };
+  const menu = menus[u.role] || menus.admin;
   const [open, toggle] = useState(false),
     [mini, collapse] = useState(false);
   const [route, title, , Page] = menu.find(([k]) => k === path) || menu[0];

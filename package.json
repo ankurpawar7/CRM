@@ -8,15 +8,19 @@
   },
   "scripts": {
     "setup": "node start.mjs --setup",
-    "build": "node build.js && node setup-gh-pages.js",
+    "build": "node build.js",
+    "build:bundle": "node build.js --bundle",
     "start": "node start.mjs",
     "start:source": "node build.js && node server/index.js",
+    "start:dev": "node build.js --watch",
     "check": "node start.mjs --check",
     "orders": "node start.mjs --orders",
     "dev": "node build.js --watch",
     "test": "node --test tests/*.test.js",
     "reset": "node start.mjs --reset",
-    "bundle": "node build.js --bundle"
+    "bundle": "node build.js --bundle",
+    "vercel:build": "node build.js",
+    "vercel:dev": "node build.js --watch"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
@@ -31,5 +35,61 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "zod": "^4.1.0"
+  },
+  "devDependencies": {},
+  "vercel": {
+    "framework": null,
+    "buildCommand": "npm run build",
+    "devCommand": "npm run dev",
+    "installCommand": "npm install",
+    "outputDirectory": "dist",
+    "regions": ["syd1"],
+    "routes": [
+      {
+        "src": "/api/(.*)",
+        "dest": "/api/$1"
+      },
+      {
+        "src": "/store-api/(.*)",
+        "dest": "/store-api/$1"
+      },
+      {
+        "src": "/(.*)",
+        "dest": "/$1"
+      }
+    ],
+    "headers": [
+      {
+        "source": "/api/(.*)",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Access-Control-Allow-Methods",
+            "value": "GET, POST, PUT, DELETE, OPTIONS, PATCH"
+          },
+          {
+            "key": "Access-Control-Allow-Headers",
+            "value": "Content-Type, Authorization, Cookie"
+          }
+        ]
+      }
+    ],
+    "functions": {
+      "api/index.js": {
+        "maxDuration": 10
+      },
+      "store-api/index.js": {
+        "maxDuration": 10
+      }
+    },
+    "rewrites": [
+      {
+        "source": "/(.*)",
+        "destination": "/index.html"
+      }
+    ]
   }
 }

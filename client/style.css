@@ -1184,6 +1184,9 @@ aside nav b,
 .body {
   margin-left: var(--side);
   min-width: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 .top {
   position: sticky;
@@ -1191,6 +1194,7 @@ aside nav b,
   background: white;
   border-bottom: 1px solid var(--line);
   z-index: 12;
+  flex-shrink: 0;
 }
 .top-inner {
   height: 68px;
@@ -1264,7 +1268,8 @@ aside nav b,
   max-width: 1650px;
   width: 94%;
   margin: auto;
-  padding: 30px 0 55px;
+  padding-top: 90px;
+  padding-bottom: 55px;
   gap: 22px;
 }
 .bars {

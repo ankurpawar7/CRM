@@ -4,4 +4,5 @@
 
 // When deployed to GitHub Pages, this should point to your backend server
 // Example: 'https://smartcrm.onrender.com'
+// For Vercel deployment, use your app's API URL
 export const API_URL = window.__CRM_API_URL__ || '';

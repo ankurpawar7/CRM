@@ -45,3 +45,12 @@ if (watch) {
   console.log('Build complete! Output in dist/ directory.');
 }
 
+// Vercel export configuration
+export const vercelConfig = {
+  routes: [
+    { src: '/api/(.*)', dest: '/api/$1' },
+    { src: '/store-api/(.*)', dest: '/store-api/$1' },
+    { handle: 'filesystem' },
+  ],
+};
+

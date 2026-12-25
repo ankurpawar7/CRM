@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Create API directories",
+      "trigger": "SessionStart",
+      "description": "Create API routes directories",
+      "action": {
+        "type": "command",
+        "command": "mkdir -p \"c:/CRM/api\" && mkdir -p \"c:/CRM/api/store\""
+      }
+    }
+  ]
+}

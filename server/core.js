@@ -2,12 +2,26 @@ import { scrypt, randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 export { connect } from './files.js';
+
+// Environment detection
+const isVercel = process.env.VERCEL === '1' || process.env.VERCEL === 'true';
+const isDev = process.env.NODE_ENV !== 'production';
+
+// Port configuration - use Vercel's PORT if available
+const vercelPort = process.env.PORT ? Number(process.env.PORT) : null;
+const defaultPort = vercelPort || 5000;
+const defaultStorePort = vercelPort ? vercelPort + 1 : 5001;
+
 export const env = {};
 export const host = '0.0.0.0',
-  port = Number(process.env.SMARTCRM_PORT || 5000),
-  storePort = Number(process.env.SMARTCRM_STORE_PORT || 5001);
-export const origin = 'http://localhost:' + port,
-  storeOrigin = 'http://localhost:' + storePort;
+  port = Number(process.env.SMARTCRM_PORT || defaultPort),
+  storePort = Number(process.env.SMARTCRM_STORE_PORT || defaultStorePort);
+
+// Origin configuration for Vercel
+const vercelUrl = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null;
+const origin = vercelUrl || process.env.ORIGIN || 'http://localhost:' + port;
+const storeOrigin = vercelUrl?.replace('://', '://store.') || process.env.STORE_ORIGIN || 'http://localhost:' + storePort;
+
 export const emailOn = false,
   gatewayOn = false;
 export const id = (prefix) => prefix + '-' + randomBytes(6).toString('hex').toUpperCase();

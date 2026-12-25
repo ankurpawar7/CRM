@@ -3,6 +3,7 @@ import { hashPassword, newUser, row, env, check, email, settings } from './core.
 import { day, stages } from '../shared.js';
 
 const generated = () => randomBytes(12).toString('base64url');
+const adminPassword = env.ADMIN_PASSWORD || 'admin@19950';
 const products = [
   [
     'SKU-LT-4012',
@@ -52,9 +53,8 @@ const products = [
 export async function setup(c, empty = false) {
   if (await c.users.countDocuments()) return [];
   const accounts = [];
-  async function add(role, name, login, extra) {
-    const pass = generated(),
-      user = await newUser(role, name, login, pass, extra);
+  async function add(role, name, login, pass, extra = {}) {
+    const user = await newUser(role, name, login, pass, extra);
     await c.users.insertOne(user);
     accounts.push({ role, email: login, password: pass });
     return user;
@@ -63,6 +63,7 @@ export async function setup(c, empty = false) {
     'admin',
     empty ? 'Administrator' : 'Siddharth Nair',
     email.parse(env.ADMIN_EMAIL || 'admin@smartcrm.test'),
+    adminPassword,
   );
   await c.settings.updateOne({ _id: 'company' }, { $setOnInsert: settings }, { upsert: true });
   if (!empty) {
