@@ -1,21 +1,30 @@
 import { build, context } from 'esbuild';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+const cwd = process.cwd();
+
 const watch = process.argv.includes('--watch');
 
 console.log('Building SmartCRM...');
+console.log('Current directory:', cwd);
+console.log('Build directory:', __dirname);
 
-const distDir = process.env.VERCEL ? 'dist' : 'dist';
-const distStoreDir = process.env.VERCEL ? 'dist-store' : 'dist-store';
+const distDir = join(cwd, process.env.VERCEL ? 'dist' : 'dist');
+const distStoreDir = join(cwd, process.env.VERCEL ? 'dist-store' : 'dist-store');
 
 await mkdir(distDir, { recursive: true });
 await cp('public', distDir, { recursive: true });
-await rm(`${distDir}/store.html`, { force: true });
+await rm(join(distDir, 'store.html'), { force: true });
 
 await mkdir(distStoreDir, { recursive: true });
-await cp('public/store.html', `${distStoreDir}/store.html`);
-await cp('public/logo.png', `${distStoreDir}/logo.png`);
-await cp('public/products', `${distStoreDir}/products`, { recursive: true });
+await cp('public/store.html', join(distStoreDir, 'store.html'));
+await cp('public/logo.png', join(distStoreDir, 'logo.png'));
+await cp('public/products', join(distStoreDir, 'products'), { recursive: true });
 const shared = {
   bundle: true,
   jsx: 'automatic',
