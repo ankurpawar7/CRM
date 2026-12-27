@@ -5,14 +5,17 @@ const watch = process.argv.includes('--watch');
 
 console.log('Building SmartCRM...');
 
-await mkdir('dist', { recursive: true });
-await cp('public', 'dist', { recursive: true });
-await rm('dist/store.html', { force: true });
+const distDir = process.env.VERCEL ? 'dist' : 'dist';
+const distStoreDir = process.env.VERCEL ? 'dist-store' : 'dist-store';
 
-await mkdir('dist-store', { recursive: true });
-await cp('public/store.html', 'dist-store/store.html');
-await cp('public/logo.png', 'dist-store/logo.png');
-await cp('public/products', 'dist-store/products', { recursive: true });
+await mkdir(distDir, { recursive: true });
+await cp('public', distDir, { recursive: true });
+await rm(`${distDir}/store.html`, { force: true });
+
+await mkdir(distStoreDir, { recursive: true });
+await cp('public/store.html', `${distStoreDir}/store.html`);
+await cp('public/logo.png', `${distStoreDir}/logo.png`);
+await cp('public/products', `${distStoreDir}/products`, { recursive: true });
 const shared = {
   bundle: true,
   jsx: 'automatic',
@@ -33,8 +36,8 @@ const shared = {
   metafile: true,
   external: ['react', 'react-dom', 'lucide-react'],
 };
-const crmConfig = { ...shared, entryPoints: ['client/main.jsx'], outdir: 'dist' };
-const storeConfig = { ...shared, entryPoints: ['client/store.jsx'], outdir: 'dist-store' };
+const crmConfig = { ...shared, entryPoints: ['client/main.jsx'], outdir: distDir };
+const storeConfig = { ...shared, entryPoints: ['client/store.jsx'], outdir: distStoreDir };
 if (watch) {
   const [crmCtx, storeCtx] = await Promise.all([context(crmConfig), context(storeConfig)]);
   await Promise.all([crmCtx.watch(), storeCtx.watch()]);
