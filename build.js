@@ -2,9 +2,13 @@ import { build, context } from 'esbuild';
 import { cp, mkdir, rm } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 const watch = process.argv.includes('--watch');
+
+console.log('Building SmartCRM...');
+
 await mkdir('dist', { recursive: true });
 await cp('public', 'dist', { recursive: true });
 await rm('dist/store.html', { force: true });
+
 await mkdir('dist-store', { recursive: true });
 await cp('public/store.html', 'dist-store/store.html');
 await cp('public/logo.png', 'dist-store/logo.png');
@@ -43,6 +47,8 @@ if (watch) {
     await bundleRuntime(crmResult.metafile, storeResult.metafile);
   }
   console.log('Build complete! Output in dist/ directory.');
+  console.log('Admin portal: dist/');
+  console.log('Store portal: dist-store/');
 }
 
 // Vercel export configuration
