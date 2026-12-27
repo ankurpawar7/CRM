@@ -1438,7 +1438,7 @@ aside nav b,
 .store-banner {
   background:
     linear-gradient(95deg, #102a4bf7 10%, #123d75da 52%, #102c4ca8),
-    url(/products/office.jpg) center 57% / cover;
+    url(../public/products/office.jpg) center 57% / cover;
   padding: 45px;
 }
 .store-banner h1 {

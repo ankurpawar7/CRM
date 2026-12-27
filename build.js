@@ -14,17 +14,24 @@ await cp('public/store.html', 'dist-store/store.html');
 await cp('public/logo.png', 'dist-store/logo.png');
 await cp('public/products', 'dist-store/products', { recursive: true });
 const shared = {
-  external: ['/products/*'],
   bundle: true,
   jsx: 'automatic',
   define: { 'process.env.NODE_ENV': JSON.stringify(watch ? 'development' : 'production') },
   minify: !watch,
   sourcemap: watch,
-  loader: { '.woff2': 'file' },
+  loader: { 
+    '.woff2': 'file',
+    '.jpg': 'file',
+    '.png': 'file',
+    '.gif': 'file',
+    '.svg': 'file',
+    '.webp': 'file'
+  },
   logLevel: 'info',
   format: 'esm',
   entryNames: '[dir]/[name]',
   metafile: true,
+  external: ['react', 'react-dom', 'lucide-react'],
 };
 const crmConfig = { ...shared, entryPoints: ['client/main.jsx'], outdir: 'dist' };
 const storeConfig = { ...shared, entryPoints: ['client/store.jsx'], outdir: 'dist-store' };
