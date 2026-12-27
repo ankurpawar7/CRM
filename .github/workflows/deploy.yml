@@ -34,6 +34,22 @@ jobs:
           sed -i 's|href="/main.css"|href="./main.css"|g' dist/index.html
           sed -i 's|src="/main.js"|src="./main.js"|g' dist/index.html
           
+          # Update store.html paths for GitHub Pages
+          sed -i 's|href="/logo.png"|href="./logo.png"|g' dist-store/store.html
+          sed -i 's|href="./store.css"|href="./store.css"|g' dist-store/store.html
+          sed -i 's|src="./store.js"|src="./store.js"|g' dist-store/store.html
+          
+          # Copy store assets to dist directory for GitHub Pages
+          mkdir -p dist/store
+          cp dist-store/store.html dist/store/index.html
+          cp dist-store/store.css dist/store/store.css
+          cp dist-store/store.js dist/store/store.js
+          cp -r dist-store/products dist/store/products
+          cp dist-store/logo.png dist/store/logo.png
+          
+          # Copy fonts to dist directory
+          cp dist-store/*.woff2 dist/
+          
           # Inject API URL into main.js
           if [ -n "$API_URL" ]; then
             sed -i "s|window.__CRM_API_URL__||\"$API_URL\"|g" dist/main.js
