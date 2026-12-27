@@ -12,7 +12,7 @@
     },
     {
       "src": "/store-api/(.*)",
-      "dest": "/store-api/$1"
+      "dest": "/api/$1"
     },
     {
       "src": "/(.*)",
@@ -40,9 +40,6 @@
   ],
   "functions": {
     "api/index.js": {
-      "maxDuration": 10
-    },
-    "store-api/index.js": {
       "maxDuration": 10
     }
   },
