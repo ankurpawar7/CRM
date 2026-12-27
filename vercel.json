@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm install",
+  "buildCommand": "cd $ROOT_DIR && npm install && node build.js",
   "devCommand": "npm run dev",
   "outputDirectory": "dist",
   "installCommand": "npm install",
